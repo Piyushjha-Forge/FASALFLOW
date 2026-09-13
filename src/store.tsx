@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
-import type { Role, Listing, Order } from './types';
-import { INITIAL_LISTINGS, INITIAL_ORDERS } from './data';
+import type { Role, Listing, Order, Delivery } from './types';
+import { INITIAL_LISTINGS, INITIAL_ORDERS, INITIAL_DELIVERIES } from './data';
 
 type Screen =
   | 'login'
@@ -16,7 +16,10 @@ type Screen =
   | 'order-tracking'
   | 'buyer-detail'
   | 'complaints'
-  | 'voice-assistant';
+  | 'voice-assistant'
+  | 'logistics'
+  | 'payments'
+  | 'demand-forecast';
 
 interface AppState {
   role: Role;
@@ -25,6 +28,7 @@ interface AppState {
   selectedOrderId: string | null;
   listings: Listing[];
   orders: Order[];
+  deliveries: Delivery[];
   favorites: string[];
   setRole: (role: Role) => void;
   navigate: (screen: Screen) => void;
@@ -34,6 +38,8 @@ interface AppState {
   updateListing: (id: string, patch: Partial<Listing>) => void;
   addOrder: (order: Order) => void;
   updateOrder: (id: string, patch: Partial<Order>) => void;
+  addDelivery: (delivery: Delivery) => void;
+  updateDelivery: (id: string, patch: Partial<Delivery>) => void;
   toggleFavorite: (id: string) => void;
   logout: () => void;
 }
@@ -47,6 +53,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [listings, setListings] = useState<Listing[]>(INITIAL_LISTINGS);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [deliveries, setDeliveries] = useState<Delivery[]>(INITIAL_DELIVERIES);
   const [favorites, setFavorites] = useState<string[]>(['l3', 'l5']);
 
   const setRole = useCallback((r: Role) => {
@@ -82,6 +89,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   }, []);
 
+  const addDelivery = useCallback((delivery: Delivery) => {
+    setDeliveries((prev) => [delivery, ...prev]);
+  }, []);
+
+  const updateDelivery = useCallback((id: string, patch: Partial<Delivery>) => {
+    setDeliveries((prev) => prev.map((d) => (d.id === id ? { ...d, ...patch } : d)));
+  }, []);
+
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
   }, []);
@@ -102,6 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         selectedOrderId,
         listings,
         orders,
+        deliveries,
         favorites,
         setRole,
         navigate,
@@ -111,6 +127,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         updateListing,
         addOrder,
         updateOrder,
+        addDelivery,
+        updateDelivery,
         toggleFavorite,
         logout,
       }}

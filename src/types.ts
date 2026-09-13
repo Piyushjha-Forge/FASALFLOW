@@ -12,6 +12,8 @@ export type OrderStatus =
   | 'Confirmed'
   | 'Advance Secured'
   | 'Pickup Scheduled'
+  | 'Picked Up'
+  | 'In Transit'
   | 'Delivered'
   | 'Completed';
 
@@ -69,3 +71,35 @@ export interface DemandPoint {
   crop: CropName;
   demand: DemandLevel;
 }
+
+export interface BuyerMatch {
+  id: string;
+  name: string;
+  location: string;
+  requiredKg: number;
+  matchScore: number;
+  crop: CropName;
+}
+
+export interface Delivery {
+  id: string;
+  orderId: string;
+  crop: CropName;
+  image: string;
+  quantityKg: number;
+  pickupLocation: string;
+  deliveryLocation: string;
+  distanceKm: number;
+  estimatedHours: number;
+  transportCost: number;
+  transportType: string;
+  status: DeliveryStatus;
+  route: string[];
+}
+
+export type DeliveryStatus =
+  | 'Pickup Scheduled'
+  | 'Picked Up'
+  | 'In Transit'
+  | 'Delivered'
+  | 'Completed';

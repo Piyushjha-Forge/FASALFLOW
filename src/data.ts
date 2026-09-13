@@ -1,4 +1,4 @@
-import type { Listing, Order, MarketPrice, DemandPoint } from './types';
+import type { Listing, Order, MarketPrice, DemandPoint, BuyerMatch, Delivery, CropName, DemandLevel } from './types';
 
 export const CROP_IMAGES: Record<string, string> = {
   Tomato: 'https://images.pexels.com/photos/5451692/pexels-photo-5451692.jpeg?auto=compress&cs=tinysrgb&h=400&w=600',
@@ -216,3 +216,54 @@ export const CROP_SUGGESTED_PRICES: Record<string, { low: number; high: number }
   Wheat: { low: 23, high: 26 },
   Rice: { low: 40, high: 45 },
 };
+
+export const BUYER_MATCHES: BuyerMatch[] = [
+  { id: 'b1', name: 'Hotel Fresh Foods', location: 'Delhi', requiredKg: 400, matchScore: 96, crop: 'Tomato' },
+  { id: 'b2', name: 'Fresh Mart', location: 'Gurugram', requiredKg: 300, matchScore: 91, crop: 'Tomato' },
+  { id: 'b3', name: 'Retail Hub', location: 'Jaipur', requiredKg: 200, matchScore: 87, crop: 'Tomato' },
+  { id: 'b4', name: 'Delhi Fresh Foods', location: 'Delhi', requiredKg: 600, matchScore: 94, crop: 'Potato' },
+  { id: 'b5', name: 'Jaipur Atta Mills', location: 'Jaipur', requiredKg: 1000, matchScore: 89, crop: 'Wheat' },
+  { id: 'b6', name: 'Spice Export Co.', location: 'Agra', requiredKg: 500, matchScore: 85, crop: 'Onion' },
+  { id: 'b7', name: 'Basmati Traders', location: 'Delhi', requiredKg: 800, matchScore: 92, crop: 'Rice' },
+];
+
+export const INITIAL_DELIVERIES: Delivery[] = [
+  {
+    id: 'd1',
+    orderId: 'o1',
+    crop: 'Tomato',
+    image: CROP_IMAGES.Tomato,
+    quantityKg: 200,
+    pickupLocation: 'Jaipur',
+    deliveryLocation: 'Delhi',
+    distanceKm: 280,
+    estimatedHours: 5,
+    transportCost: 2200,
+    transportType: 'Mini Truck',
+    status: 'Pickup Scheduled',
+    route: ['Jaipur', 'Gurugram', 'Delhi'],
+  },
+  {
+    id: 'd2',
+    orderId: 'o2',
+    crop: 'Wheat',
+    image: CROP_IMAGES.Wheat,
+    quantityKg: 500,
+    pickupLocation: 'Jaipur',
+    deliveryLocation: 'Jaipur',
+    distanceKm: 15,
+    estimatedHours: 1,
+    transportCost: 500,
+    transportType: 'Tempo',
+    status: 'Completed',
+    route: ['Jaipur', 'Jaipur'],
+  },
+];
+
+export const DEMAND_FORECAST: { crop: CropName; currentDemand: DemandLevel; expectedDemand: string; priceTrend: string; nearbyBuyers: number; action: string }[] = [
+  { crop: 'Tomato', currentDemand: 'HIGH', expectedDemand: 'Increasing', priceTrend: 'Rising', nearbyBuyers: 8, action: 'List Now' },
+  { crop: 'Potato', currentDemand: 'HIGH', expectedDemand: 'Stable', priceTrend: 'Stable', nearbyBuyers: 5, action: 'List Now' },
+  { crop: 'Onion', currentDemand: 'HIGH', expectedDemand: 'Increasing', priceTrend: 'Rising', nearbyBuyers: 6, action: 'List Now' },
+  { crop: 'Wheat', currentDemand: 'MEDIUM', expectedDemand: 'Stable', priceTrend: 'Stable', nearbyBuyers: 3, action: 'Wait' },
+  { crop: 'Rice', currentDemand: 'HIGH', expectedDemand: 'Increasing', priceTrend: 'Rising', nearbyBuyers: 7, action: 'List Now' },
+];
