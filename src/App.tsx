@@ -11,6 +11,7 @@ import FarmerAnalytics from './components/farmer/FarmerAnalytics';
 import FarmerProfile from './components/farmer/FarmerProfile';
 import Complaints from './components/farmer/Complaints';
 import VoiceAssistant from './components/farmer/VoiceAssistant';
+import Logistics from './components/farmer/Logistics';
 import BuyerMarketplace from './components/buyer/BuyerMarketplace';
 import BuyerDetail from './components/buyer/BuyerDetail';
 import BuyerOrders from './components/buyer/BuyerOrders';
@@ -31,6 +32,7 @@ function Screens() {
         case 'marketplace': return <MyListings />;
         case 'demand-map': return <DemandMap />;
         case 'orders': return <FarmerOrders />;
+        case 'logistics': return <Logistics />;
         case 'analytics': return <FarmerAnalytics />;
         case 'profile': return <FarmerProfile />;
         case 'complaints': return <Complaints />;
@@ -42,6 +44,7 @@ function Screens() {
         case 'marketplace': return <BuyerMarketplace />;
         case 'buyer-detail': return <BuyerDetail />;
         case 'orders': return <BuyerOrders />;
+        case 'logistics': return <Logistics />;
         case 'favorites': return <BuyerFavorites />;
         case 'profile': return <BuyerProfile />;
         default: return <BuyerMarketplace />;

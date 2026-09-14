@@ -17,6 +17,7 @@ import {
   Mic,
   Languages,
   Leaf,
+  Truck,
 } from 'lucide-react';
 import { useApp } from '../store';
 import { useI18n } from '../i18n';
@@ -30,6 +31,7 @@ const FARMER_NAV: NavItem[] = [
   { id: 'marketplace', labelKey: 'nav.marketplace', icon: <Store className="w-5 h-5" /> },
   { id: 'demand-map', labelKey: 'nav.demandMap', icon: <MapPin className="w-5 h-5" /> },
   { id: 'orders', labelKey: 'nav.orders', icon: <ClipboardList className="w-5 h-5" /> },
+  { id: 'logistics', labelKey: 'nav.logistics', icon: <Truck className="w-5 h-5" /> },
   { id: 'analytics', labelKey: 'nav.analytics', icon: <BarChart3 className="w-5 h-5" /> },
   { id: 'voice-assistant', labelKey: 'nav.voiceAssistant', icon: <Mic className="w-5 h-5" /> },
   { id: 'complaints', labelKey: 'nav.complaints', icon: <MessageSquare className="w-5 h-5" /> },
@@ -39,6 +41,7 @@ const FARMER_NAV: NavItem[] = [
 const BUYER_NAV: NavItem[] = [
   { id: 'marketplace', labelKey: 'nav.marketplace', icon: <Store className="w-5 h-5" /> },
   { id: 'orders', labelKey: 'nav.orders', icon: <ClipboardList className="w-5 h-5" /> },
+  { id: 'logistics', labelKey: 'nav.logistics', icon: <Truck className="w-5 h-5" /> },
   { id: 'favorites', labelKey: 'nav.favorites', icon: <Heart className="w-5 h-5" /> },
   { id: 'profile', labelKey: 'nav.profile', icon: <User className="w-5 h-5" /> },
 ];
