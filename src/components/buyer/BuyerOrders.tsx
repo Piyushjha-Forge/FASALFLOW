@@ -1,12 +1,25 @@
-import { ArrowRight, ClipboardList, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ClipboardList, CheckCircle2, Loader2 } from 'lucide-react';
 import { useApp } from '../../store';
 import OrderTracking from '../OrderTracking';
 
 export default function BuyerOrders() {
-  const { orders, selectOrder, selectedOrderId } = useApp();
+  const { orders, selectOrder, selectedOrderId, updateOrder } = useApp();
+  const [confirming, setConfirming] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
 
   const myOrders = orders.filter((o) => o.buyerName === 'Delhi Fresh Foods');
   const selectedOrder = myOrders.find((o) => o.id === selectedOrderId);
+
+  const handleConfirmDelivery = () => {
+    if (!selectedOrder) return;
+    setConfirming(true);
+    setTimeout(() => {
+      updateOrder(selectedOrder.id, { status: 'Completed' });
+      setConfirming(false);
+      setConfirmed(true);
+    }, 2000);
+  };
 
   if (selectedOrder) {
     return (
@@ -16,13 +29,34 @@ export default function BuyerOrders() {
         </button>
         <OrderTracking order={selectedOrder} role="buyer" />
 
-        {selectedOrder.status === 'Delivered' && (
-          <div className="card p-5 border-brand-200 bg-brand-50">
+        {selectedOrder.status === 'Delivered' && !confirmed && (
+          <div className="card p-5 border-brand-200">
+            <div className="flex items-center gap-2 mb-3">
+              <CheckCircle2 className="w-5 h-5 text-brand-600" />
+              <p className="font-bold text-stone-900">Confirm Delivery</p>
+            </div>
+            <p className="text-sm text-stone-500 mb-4">
+              Confirm receipt of your order to release the remaining 70% payment to the farmer.
+            </p>
+            <button onClick={handleConfirmDelivery} disabled={confirming} className="btn-primary w-full">
+              {confirming ? (
+                <><Loader2 className="w-5 h-5 animate-spin" /> Confirming delivery...</>
+              ) : (
+                <><CheckCircle2 className="w-5 h-5" /> Confirm Delivery</>
+              )}
+            </button>
+          </div>
+        )}
+
+        {(confirmed || selectedOrder.status === 'Completed') && (
+          <div className="card p-5 border-brand-200 bg-brand-50 animate-fade-in">
             <div className="flex items-center gap-2 text-brand-700">
               <CheckCircle2 className="w-5 h-5" />
-              <p className="font-bold">Order Completed</p>
+              <p className="font-bold">Delivery Confirmed</p>
             </div>
-            <p className="text-sm text-stone-600 mt-2">Remaining payment of ₹{selectedOrder.remainingAmount.toLocaleString('en-IN')} has been released to the farmer.</p>
+            <p className="text-sm text-stone-600 mt-2">
+              Remaining payment of ₹{selectedOrder.remainingAmount.toLocaleString('en-IN')} has been released to the farmer.
+            </p>
           </div>
         )}
       </div>
@@ -44,7 +78,7 @@ export default function BuyerOrders() {
       ) : (
         <div className="space-y-3">
           {myOrders.map((order) => (
-            <div key={order.id} className="card p-4 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer" onClick={() => selectOrder(order.id)}>
+            <div key={order.id} className="card p-4 flex items-center gap-4 hover:shadow-md transition-shadow cursor-pointer" onClick={() => { selectOrder(order.id); setConfirmed(order.status === 'Completed'); }}>
               <img src={order.image} alt={order.crop} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">

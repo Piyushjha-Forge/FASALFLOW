@@ -60,6 +60,7 @@ export default function BuyerDetail() {
         createdAt: new Date().toISOString().split('T')[0],
         advancePaid: true,
         advanceRequested: false,
+        estimatedDelivery: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', 6:00 PM',
       };
       addOrder(order);
       updateListing(listing.id, { status: 'Pending' });

@@ -11,9 +11,9 @@ export type ListingStatus = 'Active' | 'Sold' | 'Pending';
 export type OrderStatus =
   | 'Confirmed'
   | 'Advance Secured'
-  | 'Pickup Scheduled'
-  | 'Picked Up'
+  | 'Packed'
   | 'In Transit'
+  | 'Out for Delivery'
   | 'Delivered'
   | 'Completed';
 
@@ -57,6 +57,7 @@ export interface Order {
   createdAt: string;
   advancePaid: boolean;
   advanceRequested: boolean;
+  estimatedDelivery: string;
 }
 
 export interface MarketPrice {
@@ -98,8 +99,8 @@ export interface Delivery {
 }
 
 export type DeliveryStatus =
-  | 'Pickup Scheduled'
-  | 'Picked Up'
+  | 'Packed'
   | 'In Transit'
+  | 'Out for Delivery'
   | 'Delivered'
   | 'Completed';

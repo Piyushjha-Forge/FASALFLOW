@@ -1,13 +1,24 @@
 import { useState } from 'react';
-import { ClipboardList, IndianRupee, CheckCircle2, Loader2, ArrowRight } from 'lucide-react';
+import { ClipboardList, IndianRupee, CheckCircle2, Loader2, ArrowRight, Truck } from 'lucide-react';
 import { useApp } from '../../store';
 import OrderTracking from '../OrderTracking';
-import type { Order } from '../../types';
+import type { Order, OrderStatus } from '../../types';
+
+const STAGE_ORDER: OrderStatus[] = [
+  'Confirmed',
+  'Advance Secured',
+  'Packed',
+  'In Transit',
+  'Out for Delivery',
+  'Delivered',
+  'Completed',
+];
 
 export default function FarmerOrders() {
-  const { orders, selectOrder, selectedOrderId, navigate, updateOrder } = useApp();
+  const { orders, selectOrder, selectedOrderId, updateOrder } = useApp();
   const [requestingAdvance, setRequestingAdvance] = useState(false);
   const [advanceDone, setAdvanceDone] = useState<string | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const myOrders = orders.filter((o) => o.farmerName === 'Ramesh Kumar');
   const selectedOrder = myOrders.find((o) => o.id === selectedOrderId);
@@ -15,13 +26,32 @@ export default function FarmerOrders() {
   const handleRequestAdvance = (order: Order) => {
     setRequestingAdvance(true);
     setTimeout(() => {
-      updateOrder(order.id, { advanceRequested: true, status: 'Pickup Scheduled' });
+      updateOrder(order.id, { advanceRequested: true, status: 'Packed' });
       setAdvanceDone(order.id);
       setRequestingAdvance(false);
     }, 2000);
   };
 
+  const handleAdvanceStatus = (order: Order) => {
+    const currentIdx = STAGE_ORDER.indexOf(order.status);
+    if (currentIdx < 0 || currentIdx >= STAGE_ORDER.length - 1) return;
+    const nextStatus = STAGE_ORDER[currentIdx + 1];
+    setUpdatingStatus(true);
+    setTimeout(() => {
+      updateOrder(order.id, { status: nextStatus });
+      setUpdatingStatus(false);
+    }, 1200);
+  };
+
   if (selectedOrder) {
+    const currentIdx = STAGE_ORDER.indexOf(selectedOrder.status);
+    const nextStage = currentIdx >= 0 && currentIdx < STAGE_ORDER.length - 1 ? STAGE_ORDER[currentIdx + 1] : null;
+    const farmerCanAdvance =
+      nextStage &&
+      nextStage !== 'Completed' &&
+      selectedOrder.status !== 'Delivered' &&
+      selectedOrder.status !== 'Completed';
+
     return (
       <div className="space-y-6 pb-4 max-w-3xl mx-auto">
         <button onClick={() => selectOrder('')} className="btn-outline text-sm">
@@ -54,7 +84,7 @@ export default function FarmerOrders() {
               {requestingAdvance ? (
                 <><Loader2 className="w-5 h-5 animate-spin" /> Processing advance...</>
               ) : (
-                <>Request Advance</>
+                <>Request Advance & Pack Crop</>
               )}
             </button>
           </div>
@@ -73,8 +103,31 @@ export default function FarmerOrders() {
               <p className="text-sm text-stone-700 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-brand-600" /> ₹{selectedOrder.advanceAmount.toLocaleString('en-IN')} Advance Released
               </p>
+              <p className="text-sm text-stone-700 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-brand-600" /> Crop marked as Packed
+              </p>
             </div>
             <p className="text-xs text-stone-400 mt-3">Prototype Payment Simulation — No real financial transactions</p>
+          </div>
+        )}
+
+        {/* Farmer status advance button */}
+        {farmerCanAdvance && (
+          <div className="card p-5 border-brand-200">
+            <p className="text-sm text-stone-600 mb-3">
+              Current status: <span className="font-bold text-stone-900">{selectedOrder.status}</span>
+            </p>
+            <button
+              onClick={() => handleAdvanceStatus(selectedOrder)}
+              disabled={updatingStatus}
+              className="btn-primary w-full"
+            >
+              {updatingStatus ? (
+                <><Loader2 className="w-5 h-5 animate-spin" /> Updating status...</>
+              ) : (
+                <><Truck className="w-5 h-5" /> Mark as {nextStage}</>
+              )}
+            </button>
           </div>
         )}
 
@@ -85,6 +138,16 @@ export default function FarmerOrders() {
               <p className="font-bold">Order Delivered — Remaining Payment Released</p>
             </div>
             <p className="text-sm text-stone-600 mt-2">₹{selectedOrder.remainingAmount.toLocaleString('en-IN')} has been released to your account.</p>
+          </div>
+        )}
+
+        {selectedOrder.status === 'Completed' && (
+          <div className="card p-5 border-brand-200 bg-brand-50">
+            <div className="flex items-center gap-2 text-brand-700">
+              <CheckCircle2 className="w-5 h-5" />
+              <p className="font-bold">Order Completed</p>
+            </div>
+            <p className="text-sm text-stone-600 mt-2">Full payment received. ₹{selectedOrder.remainingAmount.toLocaleString('en-IN')} released to your account.</p>
           </div>
         )}
       </div>
